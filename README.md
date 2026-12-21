@@ -57,7 +57,7 @@ The crate is at the repository root. Its tests and lints, with the lock as commi
     cargo test --locked
     cargo clippy --locked --all-targets -- -D warnings
     cargo fmt --all -- --check
-    cargo run --locked -q -- check --root datasets
+    bash .ci/caid-datasets.sh
     runner-suite <clone> <commit>
 
 `.ci/ccid.toml` declares these checks; the generated files (`.ci/jobs.json`, `.forgejo/workflows/*`) are rendered with `ccid render` and never edited by hand.
