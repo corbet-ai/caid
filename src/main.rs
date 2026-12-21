@@ -3,9 +3,13 @@
 
 use clap::Parser;
 
-/// Datasets for the cai family: declared dataset manifests, content checks and pointers.
+/// Datasets for the cai family: declared dataset manifests, content checks and pointers
 #[derive(Parser)]
-#[command(name = "caid", version, about)]
+#[command(
+    name = "caid",
+    version,
+    about = "Datasets for the cai family: declared dataset manifests, content checks and pointers"
+)]
 struct Cli {}
 
 fn main() {

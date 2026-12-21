@@ -26,4 +26,10 @@ fn help_mentions_datasets() {
     assert!(output.status.success(), "--help did not succeed");
     let stdout = String::from_utf8(output.stdout).expect("stdout is utf8");
     assert!(stdout.contains("Datasets"), "unexpected --help: {stdout:?}");
+    assert!(
+        stdout.contains(
+            "Datasets for the cai family: declared dataset manifests, content checks and pointers"
+        ),
+        "unexpected --help: {stdout:?}"
+    );
 }
