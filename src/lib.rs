@@ -5,6 +5,10 @@
 //! pointers) so benchmark and learning pieces can reference data by
 //! digest instead of by path. Tools ask for a bucket (kind and tier),
 //! never a model.
+//! The [`manifest`] module parses `dataset.toml` strictly and verifies
+//! payload digests offline.
+
+pub mod manifest;
 
 /// The name of this crate.
 pub const CRATE_NAME: &str = "caid";

@@ -6,6 +6,22 @@
 
 Datasets for the cai family: declared dataset manifests, content checks and pointers. This repository is the letter `d` (Datasets) of family `cai` in `corbet-ai`; tools ask for a bucket (kind and tier), never a model. This repository declares datasets (manifests with content digests and pointers) so benchmark and learning pieces can reference data by digest instead of by path.
 
+## Dataset manifest
+
+A dataset is a directory containing `dataset.toml` plus payload files. The `id` must equal the directory name. Fields:
+
+| field | required | meaning |
+|---|---|---|
+| `id` | yes | lowercase `[a-z0-9_-]+`; must equal the directory name |
+| `title` | no (default `""`) | human-readable title |
+| `kind` | yes | bucket kind served (free-form token, e.g. `decide`) |
+| `license` | yes | SPDX-style licence identifier |
+| `private` | yes | true = not for publication |
+| `source` | yes | name or `https://` URL the data came from |
+| `files` | yes, ≥1 | `[[files]]` entries: `path`, `sha256`, `bytes` |
+
+Each `[[files]]` entry gives a relative `path` (no absolute path, no `..`, no backslash), a `sha256` of exactly 64 lowercase hex characters, and a non-negative `bytes` size. Digests are SHA-256 hex; verification is offline — the library streams each payload file, checks its size first, then its digest, and reports `missing`/`size`/`digest` mismatches. Unknown fields are rejected.
+
 ## Build and checks
 
 The crate is at the repository root. Its tests and lints, with the lock as committed:
