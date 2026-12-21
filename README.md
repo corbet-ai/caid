@@ -45,6 +45,10 @@ Lists datasets declared under the root without verifying payload content.
 - `--json` output: `[{"id":...,"kind":...,"title":...,"private":bool,"files":n,"bytes":sum,"source":...}]` in id order.
 - Exit codes: `0` normally (including zero matches); `2` on root IO error. Parse failures do not change the exit code but are counted on stderr as `caid: skipped <k> unparseable manifests` when k>0.
 
+### Seed dataset
+
+`triage-titles-20` (kind `decide`, `private = true`) is declared, verified in-tree and never part of a release artifact. Its origin is `cai-b-cases`. Verify it with `caid check --root datasets`.
+
 ## Build and checks
 
 The crate is at the repository root. Its tests and lints, with the lock as committed:

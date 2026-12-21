@@ -1,0 +1,16 @@
+id = "triage-titles-20"
+title = "Triage titles with reader classes (seed)"
+kind = "decide"
+license = "proprietary"
+private = true
+source = "cai-b-cases"
+
+[[files]]
+path = "titles.csv"
+sha256 = "a7cdd71fc2b686374cfe32625ac18e14e17be45f6c2f480db82feefefa47adc9"
+bytes = 830
+
+[[files]]
+path = "labels.csv"
+sha256 = "f24afab32c8499163a3d7b38dc47f1cfbb2029ca849ea60dc2e9cad69e5da979"
+bytes = 99

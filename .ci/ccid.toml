@@ -14,10 +14,14 @@ commands = [
   ["cargo", "fmt", "--all", "--", "--check"],
 ]
 
+[checks.caid-datasets]
+kind = "commands"
+commands = [["bash", "-c", "env CARGO_TARGET_DIR=\"$PWD/target\" cargo run --locked -q -- check --root datasets"]]
+
 [jobs.verify]
 scheduler = "forgejo"
 runs_on = "linux"
-checks = ["caid-test"]
+checks = ["caid-test", "caid-datasets"]
 workflow = "ci"
 command = ["ccid:run-declared-checks"]
 
