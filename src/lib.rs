@@ -8,6 +8,7 @@
 //! The [`manifest`] module parses `dataset.toml` strictly and verifies
 //! payload digests offline.
 
+pub mod cli;
 pub mod manifest;
 
 /// The name of this crate.
