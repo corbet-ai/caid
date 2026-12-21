@@ -49,19 +49,25 @@ Lists datasets declared under the root without verifying payload content.
 
 `triage-titles-20` (kind `decide`, `private = true`) is declared, verified in-tree and never part of a release artifact. Its origin is `cai-b-cases`. Verify it with `caid check --root datasets`.
 
-## Build and checks
+## Checks and releases
 
-The crate is at the repository root. Its tests and lints, with the lock as committed:
+The crate is at the repository root. Its tests and lints, with the lock as committed, plus the dataset check and the gate:
 
     cargo test --locked
     cargo clippy --locked --all-targets -- -D warnings
     cargo fmt --all -- --check
+    cargo run --locked -q -- check --root datasets
+    runner-suite <clone> <commit>
 
 `.ci/ccid.toml` declares these checks; the generated files (`.ci/jobs.json`, `.forgejo/workflows/*`) are rendered with `ccid render` and never edited by hand.
 
 ## Releases
 
-`caid` has a release. It is built when it is dispatched, never on a commit: one static x86_64 Linux binary (`caid-v<version>-x86_64-unknown-linux-musl`), plus `SHA256SUMS` added by promotion. A release is tagged `caid-v<version>`, the version being the one in `Cargo.toml`. See `.ci/release.toml` and `.ci/caid-release-build.sh`.
+`caid` has a release. It is built only when a release is dispatched (`cidr` via `.ci/release.toml`), never on a commit: one static x86_64 Linux binary for `linux-x86_64`, named `caid-v<version>-x86_64-unknown-linux-musl`. Promotion adds `SHA256SUMS`. A release is tagged `caid-v<version>`, the version being the one in `Cargo.toml`. See `.ci/release.toml` and `.ci/caid-release-build.sh`.
+
+`datasets/` is repository content verified in-tree by CI (the `caid-datasets` check) and is NOT part of any release artifact; the private seed dataset `triage-titles-20` never leaves this repository.
+
+The consumer is `corbet-nix/nixai` (the ai family's deployer; settings in `infra/configs/ai.nix`), which takes the published binary by version + checksum and never compiles `caid`.
 
 ## Licences
 

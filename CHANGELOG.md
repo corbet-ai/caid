@@ -6,3 +6,4 @@
 - Dataset manifest type with strict parsing and SHA-256 verification (library; CLI follows).
 - `caid check` and `caid list` commands for verifying and listing declared datasets.
 - Seed dataset `triage-titles-20` (private, kind `decide`) verified by a new `caid-datasets` CI check.
+- Release build verified end-to-end (deterministic static artifact); documentation completed.
