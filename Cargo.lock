@@ -78,11 +78,22 @@ name = "caid"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "caip",
  "clap",
  "serde",
  "serde_json",
  "sha2",
  "tempfile",
+ "toml",
+]
+
+[[package]]
+name = "caip"
+version = "0.1.0"
+source = "git+https://git.corbet.ch/corbet-ai/caip.git?rev=f1ab1d198a8189b3ff470a8849f4c0804d042485#f1ab1d198a8189b3ff470a8849f4c0804d042485"
+dependencies = [
+ "anyhow",
+ "serde",
  "toml",
 ]
 

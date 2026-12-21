@@ -1,6 +1,6 @@
 id = "triage-titles-20"
 title = "Triage titles with reader classes (seed)"
-kind = "decide"
+kind = "closed-set-decision"
 license = "proprietary"
 private = true
 source = "cai-b-cases"

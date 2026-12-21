@@ -14,7 +14,7 @@ A dataset is a directory containing `dataset.toml` plus payload files. The `id` 
 |---|---|---|
 | `id` | yes | lowercase `[a-z0-9_-]+`; must equal the directory name |
 | `title` | no (default `""`) | human-readable title |
-| `kind` | yes | bucket kind served (free-form token, e.g. `decide`) |
+| `kind` | yes | bucket kind served: an id of [`caip`](https://git.corbet.ch/corbet-ai/caip)'s kind vocabulary, e.g. `closed-set-decision` (checked only with `--kinds`) |
 | `license` | yes | SPDX-style licence identifier |
 | `private` | yes | true = not for publication |
 | `source` | yes | name or `https://` URL the data came from |
@@ -26,14 +26,15 @@ Each `[[files]]` entry gives a relative `path` (no absolute path, no `..`, no ba
 
 Global: `caid [--root DIR] <command>`. `--root` defaults to `datasets` (relative to the current directory). A dataset directory is any immediate subdirectory of the root containing a `dataset.toml`.
 
-### `caid check [--root DIR] [--dataset ID] [--json]`
+### `caid check [--root DIR] [--dataset ID] [--kinds FILE] [--json]`
 
 Verifies dataset manifests and payload digests.
 
 - Without `--dataset`: verifies every dataset directory under the root, in directory-name order. A subdirectory without `dataset.toml` is skipped silently. A subdirectory with `dataset.toml` that fails to parse counts as a failure for that dataset (problem `manifest`, path `dataset.toml`).
 - With `--dataset ID`: verifies only `<root>/<ID>`; if that directory has no `dataset.toml`, exits 2 with stderr `caid: dataset <ID>: no dataset.toml`.
+- With `--kinds FILE` (`caip`'s `kinds.toml`, read and validated by `caip`): a dataset whose `kind` is no id of the vocabulary is a problem (`kind`, path `dataset.toml`). A missing or invalid vocabulary exits 2.
 - Human output, one line per dataset: `ok <id> (<n> files)` or `FAIL <id>: <path> <problem>` (one line per mismatch). Final line: `checked <k> datasets, <m> problems`.
-- `--json` output: `{"datasets":[{"id":"...","ok":true,"files":3,"problems":[]}, ...],"checked":k,"problems":m}` where each problem is `{"path":"...","problem":"missing|size|digest|manifest"}` (manifest problems use path `dataset.toml`).
+- `--json` output: `{"datasets":[{"id":"...","ok":true,"files":3,"problems":[]}, ...],"checked":k,"problems":m}` where each problem is `{"path":"...","problem":"missing|size|digest|manifest|kind"}` (manifest and kind problems use path `dataset.toml`).
 - Exit codes: `0` = all datasets ok; `1` = at least one problem (mismatch or manifest error); `2` = usage/IO error (root missing, unreadable root, dataset not found). Diagnostics for exit 2 go to stderr prefixed `caid: `.
 
 ### `caid list [--root DIR] [--kind K] [--private|--no-private] [--json]`
@@ -47,7 +48,7 @@ Lists datasets declared under the root without verifying payload content.
 
 ### Seed dataset
 
-`triage-titles-20` (kind `decide`, `private = true`) is declared, verified in-tree and never part of a release artifact. Its origin is `cai-b-cases`. Verify it with `caid check --root datasets`.
+`triage-titles-20` (kind `closed-set-decision`, `private = true`) is declared, verified in-tree and never part of a release artifact. Its origin is `cai-b-cases`. Verify it with `caid check --root datasets`.
 
 ## Checks and releases
 

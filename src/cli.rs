@@ -5,6 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
+use caip::KindEntry;
 use serde::Serialize;
 
 use crate::manifest::{Dataset, Mismatch};
@@ -97,13 +98,23 @@ pub fn discover(root: &Path) -> Result<Vec<PathBuf>> {
 }
 
 /// Check one dataset directory. A manifest parse/load failure is reported as a
-/// single `manifest` problem for that dataset (not as an error return).
-pub fn check_one(dir: &Path) -> DatasetOutcome {
+/// single `manifest` problem for that dataset (not as an error return). With
+/// `kinds` (`caip`'s vocabulary), a kind that is no id of it is a `kind`
+/// problem.
+pub fn check_one(dir: &Path, kinds: Option<&[KindEntry]>) -> DatasetOutcome {
     let id = dir_name(dir);
     match Dataset::load(dir) {
         Ok(dataset) => {
-            let problems: Vec<ProblemEntry> =
-                dataset.verify().into_iter().map(problem_entry).collect();
+            let unknown_kind =
+                kinds.is_some_and(|kinds| !kinds.iter().any(|kind| kind.id == dataset.kind));
+            let mut problems: Vec<ProblemEntry> = unknown_kind
+                .then(|| ProblemEntry {
+                    path: "dataset.toml".to_string(),
+                    problem: "kind".to_string(),
+                })
+                .into_iter()
+                .collect();
+            problems.extend(dataset.verify().into_iter().map(problem_entry));
             DatasetOutcome {
                 id: dataset.id,
                 ok: problems.is_empty(),

@@ -31,6 +31,9 @@ enum Commands {
         /// Verify only this dataset id (a subdirectory of --root).
         #[arg(long)]
         dataset: Option<String>,
+        /// `caip`'s kind vocabulary (kinds.toml): each dataset's kind must be one of its ids.
+        #[arg(long)]
+        kinds: Option<PathBuf>,
         /// Emit JSON instead of human-readable lines.
         #[arg(long)]
         json: bool,
@@ -65,7 +68,11 @@ fn main() -> ExitCode {
 
 fn run(cli: Cli) -> anyhow::Result<ExitCode> {
     match cli.command {
-        Commands::Check { dataset, json } => run_check(&cli.root, dataset.as_deref(), json),
+        Commands::Check {
+            dataset,
+            kinds,
+            json,
+        } => run_check(&cli.root, dataset.as_deref(), kinds.as_deref(), json),
         Commands::List {
             kind,
             private,
@@ -91,8 +98,10 @@ fn run(cli: Cli) -> anyhow::Result<ExitCode> {
 fn run_check(
     root: &std::path::Path,
     dataset: Option<&str>,
+    kinds: Option<&std::path::Path>,
     json: bool,
 ) -> anyhow::Result<ExitCode> {
+    let kinds = kinds.map(caip::load_kinds_vocab).transpose()?;
     let dirs = if let Some(id) = dataset {
         let dir = root.join(id);
         if !dir.join("dataset.toml").is_file() {
@@ -104,7 +113,10 @@ fn run_check(
         cli::discover(root)?
     };
 
-    let outcomes: Vec<_> = dirs.iter().map(|dir| cli::check_one(dir)).collect();
+    let outcomes: Vec<_> = dirs
+        .iter()
+        .map(|dir| cli::check_one(dir, kinds.as_deref()))
+        .collect();
     let report = cli::build_report(outcomes);
 
     if json {
