@@ -1,8 +1,8 @@
 id = "triage-titles-20"
 title = "Triage titles with reader classes (seed)"
 kind = "closed-set-decision"
-license = "proprietary"
-private = true
+license = "LGPL-3.0-only WITH LGPL-3.0-linking-exception"
+private = false
 source = "cai-b-cases"
 
 [[files]]
