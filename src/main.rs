@@ -103,8 +103,15 @@ fn run_check(
 ) -> anyhow::Result<ExitCode> {
     let kinds = kinds.map(caip::load_kinds_vocab).transpose()?;
     let dirs = if let Some(id) = dataset {
+        if !caid::manifest::valid_id(id) {
+            eprintln!("caid: invalid dataset id {id}");
+            return Ok(ExitCode::from(2));
+        }
         let dir = root.join(id);
-        if !dir.join("dataset.toml").is_file() {
+        let is_real_dir = std::fs::symlink_metadata(&dir).is_ok_and(|m| m.file_type().is_dir());
+        let is_real_manifest = std::fs::symlink_metadata(dir.join("dataset.toml"))
+            .is_ok_and(|m| m.file_type().is_file());
+        if !is_real_dir || !is_real_manifest {
             eprintln!("caid: dataset {id}: no dataset.toml");
             return Ok(ExitCode::from(2));
         }

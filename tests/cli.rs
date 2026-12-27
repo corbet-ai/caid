@@ -315,3 +315,75 @@ fn list_filters() {
         "stderr: {err:?}"
     );
 }
+
+#[test]
+fn check_dataset_rejects_traversal_and_absolute_id() {
+    let tmp = TempDir::new().expect("tempdir");
+    let root = tmp.path().join("datasets");
+    fs::create_dir(&root).expect("create root");
+    let outside = make_dataset(
+        tmp.path(),
+        "outside-set",
+        "Outside",
+        "decide",
+        true,
+        "data.txt",
+        b"hello\n",
+    );
+
+    let traversal = run(&[
+        "--root",
+        root.to_str().unwrap(),
+        "check",
+        "--dataset",
+        "../outside-set",
+    ]);
+    assert_eq!(
+        traversal.status.code(),
+        Some(2),
+        "stdout: {:?} stderr: {:?}",
+        stdout(&traversal),
+        stderr(&traversal)
+    );
+    assert!(stderr(&traversal).starts_with("caid: "));
+    assert!(!stdout(&traversal).contains("ok outside-set"));
+
+    let absolute = run(&[
+        "--root",
+        root.to_str().unwrap(),
+        "check",
+        "--dataset",
+        outside.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        absolute.status.code(),
+        Some(2),
+        "stdout: {:?} stderr: {:?}",
+        stdout(&absolute),
+        stderr(&absolute)
+    );
+    assert!(stderr(&absolute).starts_with("caid: "));
+    assert!(!stdout(&absolute).contains("ok outside-set"));
+
+    #[cfg(unix)]
+    {
+        std::os::unix::fs::symlink(&outside, root.join("outside-set"))
+            .expect("create dataset symlink");
+        let sym = run(&[
+            "--root",
+            root.to_str().unwrap(),
+            "check",
+            "--dataset",
+            "outside-set",
+        ]);
+        assert_eq!(
+            sym.status.code(),
+            Some(2),
+            "stdout: {:?} stderr: {:?}",
+            stdout(&sym),
+            stderr(&sym)
+        );
+        assert!(stderr(&sym).starts_with("caid: "));
+        assert!(!stdout(&sym).contains("ok outside-set"));
+    }
+}

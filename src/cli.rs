@@ -85,7 +85,9 @@ pub fn discover(root: &Path) -> Result<Vec<PathBuf>> {
         let file_type = entry
             .file_type()
             .with_context(|| format!("cannot read root {}", root.display()))?;
-        if file_type.is_dir() && path.join("dataset.toml").is_file() {
+        let has_regular_manifest =
+            fs::symlink_metadata(path.join("dataset.toml")).is_ok_and(|m| m.file_type().is_file());
+        if file_type.is_dir() && has_regular_manifest {
             entries.push(path);
         }
     }

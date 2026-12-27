@@ -61,11 +61,36 @@ fn dir_name(dir: &Path) -> String {
         .unwrap_or_else(|| dir.display().to_string())
 }
 
-fn valid_id(id: &str) -> bool {
+pub fn valid_id(id: &str) -> bool {
     !id.is_empty()
         && id
             .chars()
             .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '_')
+}
+
+fn is_regular_contained_file(dir: &Path, rel: &str) -> bool {
+    let mut cur = dir.to_path_buf();
+    let mut parts = Path::new(rel).components().peekable();
+    let mut saw_any = false;
+    while let Some(comp) = parts.next() {
+        let Component::Normal(name) = comp else {
+            return false;
+        };
+        saw_any = true;
+        cur.push(name);
+        let Ok(meta) = std::fs::symlink_metadata(&cur) else {
+            return false;
+        };
+        let ft = meta.file_type();
+        if parts.peek().is_some() {
+            if !ft.is_dir() {
+                return false;
+            }
+        } else if !ft.is_file() {
+            return false;
+        }
+    }
+    saw_any
 }
 
 fn valid_digest(digest: &str) -> bool {
@@ -176,7 +201,13 @@ impl Dataset {
     /// Read `<dir>/dataset.toml` and parse it.
     pub fn load(dir: &Path) -> Result<Dataset> {
         let name = dir_name(dir);
-        let text = std::fs::read_to_string(dir.join("dataset.toml"))
+        let manifest_path = dir.join("dataset.toml");
+        let meta = std::fs::symlink_metadata(&manifest_path)
+            .with_context(|| format!("dataset {name}: cannot read dataset.toml"))?;
+        if !meta.file_type().is_file() {
+            bail!("dataset {name}: dataset.toml must be a regular file");
+        }
+        let text = std::fs::read_to_string(&manifest_path)
             .with_context(|| format!("dataset {name}: cannot read dataset.toml"))?;
         Self::parse(dir, &text)
     }
@@ -186,6 +217,13 @@ impl Dataset {
     pub fn verify(&self) -> Vec<Mismatch> {
         let mut mismatches = Vec::new();
         for entry in &self.files {
+            if !is_regular_contained_file(&self.dir, &entry.path) {
+                mismatches.push(Mismatch {
+                    path: entry.path.clone(),
+                    problem: "missing".to_string(),
+                });
+                continue;
+            }
             let full = self.dir.join(&entry.path);
             match Self::digest_of(&full) {
                 Err(_) => mismatches.push(Mismatch {

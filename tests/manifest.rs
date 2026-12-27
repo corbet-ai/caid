@@ -193,3 +193,55 @@ fn verify_detects_tamper() {
     assert_eq!(mismatches.len(), 1);
     assert_eq!(mismatches[0].problem, "missing");
 }
+
+#[cfg(unix)]
+#[test]
+fn verify_rejects_symlink_payload_and_symlink_dir() {
+    use std::os::unix::fs::symlink;
+
+    let tmp = TempDir::new().expect("tempdir");
+    let outside = tmp.path().join("outside.txt");
+    std::fs::write(&outside, b"external-data\n").expect("write outside");
+    let (digest, bytes) = Dataset::digest_of(&outside).expect("digest outside");
+
+    // Case A: payload file is a symlink to outside the dataset directory.
+    let dir = tmp.path().join("sample-set");
+    std::fs::create_dir(&dir).expect("create dataset dir");
+    symlink(&outside, dir.join("data.txt")).expect("symlink payload");
+    write_manifest(
+        &dir,
+        &manifest_text("sample-set", None, "data.txt", &digest, bytes),
+    );
+    let dataset = Dataset::load(&dir).expect("load dataset");
+    let mismatches = dataset.verify();
+    assert_eq!(mismatches.len(), 1);
+    assert_eq!(mismatches[0].path, "data.txt");
+    assert_eq!(mismatches[0].problem, "missing");
+
+    // Case B: intermediate directory is a symlink to outside the dataset directory.
+    let outside_dir = tmp.path().join("outside-dir");
+    std::fs::create_dir(&outside_dir).expect("create outside dir");
+    std::fs::write(outside_dir.join("data.txt"), b"external-data\n").expect("write nested file");
+    symlink(&outside_dir, dir.join("sub")).expect("symlink subdir");
+    write_manifest(
+        &dir,
+        &manifest_text("sample-set", None, "sub/data.txt", &digest, bytes),
+    );
+    let nested = Dataset::load(&dir).expect("load nested dataset");
+    let mismatches = nested.verify();
+    assert_eq!(mismatches.len(), 1);
+    assert_eq!(mismatches[0].path, "sub/data.txt");
+    assert_eq!(mismatches[0].problem, "missing");
+
+    // Case C: dataset.toml itself is a symlink.
+    let sym_dir = tmp.path().join("sym-set");
+    std::fs::create_dir(&sym_dir).expect("create sym-set");
+    let ext_manifest = tmp.path().join("ext.toml");
+    std::fs::write(
+        &ext_manifest,
+        manifest_text("sym-set", None, "data.txt", &digest, bytes),
+    )
+    .expect("write external manifest");
+    symlink(&ext_manifest, sym_dir.join("dataset.toml")).expect("symlink manifest");
+    assert!(Dataset::load(&sym_dir).is_err());
+}
