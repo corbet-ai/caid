@@ -60,7 +60,7 @@ The crate is at the repository root. Its tests and lints, with the lock as commi
     bash .ci/caid-datasets.sh
     runner-suite <clone> <commit>
 
-`.ci/ccid.toml` declares these checks; the generated files (`.ci/jobs.json`, `.forgejo/workflows/*`) are rendered with `ccid render` and never edited by hand.
+`.ci/ccid.toml` declares the first four; the generated files (`.ci/jobs.json`, `.forgejo/workflows/*`) are rendered with `ccid render` and never edited by hand.
 
 ## Releases
 

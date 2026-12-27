@@ -11,7 +11,7 @@ use tempfile::TempDir;
 fn manifest_text(id: &str, title: Option<&str>, path: &str, digest: &str, bytes: u64) -> String {
     let title_line = title.map_or_else(String::new, |t| format!("title = \"{t}\"\n"));
     format!(
-        "id = \"{id}\"\n{title_line}kind = \"decide\"\nlicense = \"MIT\"\nprivate = true\nsource = \"unit-test\"\n\n[[files]]\npath = \"{path}\"\nsha256 = \"{digest}\"\nbytes = {bytes}\n"
+        "id = \"{id}\"\n{title_line}kind = \"decide\"\nlicense = \"MIT\"\nprivate = true\nsource = \"unit-test\"\n\n[[files]]\npath = '{path}'\nsha256 = \"{digest}\"\nbytes = {bytes}\n"
     )
 }
 
@@ -94,6 +94,10 @@ fn rejects_absolute_and_parent_paths() {
         let text = manifest_text("sample-set", None, bad, &a_digest(), 1);
         let msg = error_text(Dataset::parse(&dir, &text));
         assert!(msg.contains("sample-set"), "error names dataset: {msg}");
+        assert!(
+            msg.contains("without '..' or backslash"),
+            "expected path validation error: {msg}"
+        );
     }
 }
 
